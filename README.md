@@ -1,0 +1,1 @@
+# class-seat-watcher
