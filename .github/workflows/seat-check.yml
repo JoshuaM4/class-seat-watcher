@@ -1,0 +1,36 @@
+name: Seat watcher
+
+on:
+  schedule:
+    # Every 10 minutes, offset from the busy :00 and :30 marks (times are UTC).
+    # On a private repository use "7,37 * * * *" (every 30 minutes) to stay
+    # inside GitHub's free monthly minutes.
+    - cron: "3,13,23,33,43,53 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_alert:
+        description: "Send a clearly labelled TEST alert (no seat needs to be open)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: seat-watcher
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the class and alert if a seat is open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TEST_ALERT: ${{ github.event.inputs.test_alert }}
+        run: python3 check_seat.py
